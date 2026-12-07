@@ -21,6 +21,7 @@ CMakeCache.txt
 cmake_install.cmake
 Makefile
 *.cmake
+!CMakeLists.txt
 
 # IDE and editor files
 .vscode/
