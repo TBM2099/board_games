@@ -1,4 +1,4 @@
-#Pragma once
+#pragma once
 
 #include "../../core/BoardGame_Framework.h"
 
