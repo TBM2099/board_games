@@ -1,0 +1,149 @@
+@startuml BoardGameFramework
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+title Board Game Framework (namespace bgf)
+
+enum PlayerType {
+  HUMAN
+  RANDOM
+  AI
+}
+
+enum GameStatus {
+  IN_PROGRESS
+  WIN
+  LOSE
+  DRAW
+}
+
+class "Move<T>" as Move {
+  # x : int
+  # y : int
+  # symbol : T
+  # origin : optional<pair<int,int>>
+  --
+  + Move(x, y, symbol)
+  + Move(x, y, symbol, from_x, from_y)
+  + Move(x, y, symbol, origin)
+  + get_x() : int
+  + get_y() : int
+  + get_symbol() : T
+  + get_origin() : optional<pair<int,int>>
+  + get_from_x() : optional<int>
+  + get_from_y() : optional<int>
+  + has_origin() : bool
+}
+
+abstract class "Board<T>" as Board {
+  # rows : int
+  # columns : int
+  # board : vector<vector<T>>
+  # n_moves : int
+  --
+  + Board(rows, columns, blank)
+  + {abstract} update_board(move) : bool
+  + {abstract} is_win(player) : bool
+  + {abstract} is_draw(player) : bool
+  + is_lose(player) : bool
+  + game_is_over(player) : bool
+  + undo_move(move) : bool
+  + clone() : unique_ptr<Board<T>>
+  + get_valid_moves(symbol) : vector<Move<T>>
+  + get_display_matrix() : vector<vector<T>>
+  + get_board_matrix() : vector<vector<T>>
+  + get_rows() : int
+  + get_columns() : int
+  + get_n_moves() : int
+  + get_cell(x, y) : T
+  + in_bounds(x, y) : bool
+}
+
+class "Player<T>" as Player {
+  # name : string
+  # symbol : T
+  # type : PlayerType
+  # boardPtr : const Board<T>*
+  --
+  + Player(name, symbol, type)
+  + get_name() : string
+  + get_symbol() : T
+  + get_type() : PlayerType
+  + set_board_ptr(b)
+  + get_board_ptr() : const Board<T>*
+  + choose_move() : optional<Move<T>>
+}
+
+class "RandomPlayer<T>" as RandomPlayer {
+  - rng : mt19937
+  --
+  + RandomPlayer(name, symbol)
+  + choose_move() : optional<Move<T>>
+}
+
+abstract class "UI<T>" as UI {
+  + {abstract} display_message(message)
+  + {abstract} display_board_matrix(matrix)
+  + {abstract} setup_players() : array<shared_ptr<Player<T>>, 2>
+  + {abstract} get_human_move(player) : optional<Move<T>>
+}
+
+class "ConsoleUI<T>" as ConsoleUI {
+  # cell_width : int
+  --
+  + ConsoleUI(width)
+  # prompt_player_name(label) : string
+  # prompt_player_type(label) : PlayerType
+  + display_message(message)
+  + display_board_matrix(matrix)
+}
+
+class "GameEngine<T>" as GameEngine {
+  - boardPtr : shared_ptr<Board<T>>
+  - players : array<shared_ptr<Player<T>>, 2>
+  - ui : shared_ptr<UI<T>>
+  - current_turn : int
+  - status : GameStatus
+  - status_message : string
+  --
+  + GameEngine(board, players, ui)
+  + get_board() : const Board<T>&
+  + get_current_player() : const Player<T>&
+  + get_status() : GameStatus
+  + get_status_message() : string
+  + submit_move(move) : bool
+  + step_ai() : bool
+  + run()
+}
+
+' ===== Inheritance =====
+Player <|-- RandomPlayer
+UI <|-- ConsoleUI
+
+' ===== Aggregation =====
+GameEngine o-- "1" Board : boardPtr
+GameEngine o-- "2" Player : players
+GameEngine o-- "0..1" UI : ui
+
+' ===== Non-owning association =====
+Player --> "0..1" Board : boardPtr (read-only)
+
+' ===== Uses =====
+Board ..> Move : uses
+Player ..> Move : returns
+UI ..> Move : returns
+Player --> PlayerType
+GameEngine --> GameStatus
+
+note right of Board
+  Each game derives from Board and implements:
+  update_board / is_win / is_draw
+  Optionally: undo_move / clone / get_valid_moves
+end note
+
+note bottom of UI
+  UI is separated from the game rules.
+  ConsoleUI is for the terminal; a GUI can
+  skip it entirely (ui = nullptr).
+end note
+
+@enduml
