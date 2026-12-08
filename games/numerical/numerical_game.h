@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoardGame_Framework.h"
+#include "../../core/BoardGame_Framework.h"
 #include <array>
 #include <memory>
 #include <optional>
