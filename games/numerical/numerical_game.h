@@ -1,5 +1,4 @@
-#ifndef NUMERICAL_GAME_H
-#define NUMERICAL_GAME_H
+#pragma once
 
 #include "BoardGame_Framework.h"
 #include <array>
@@ -10,7 +9,7 @@
 #include <string>
 #include <vector>
 
-class numerical : public bgf::Board<int>
+class NumericalBoard : public bgf::Board<int>
 {
 private:
     static constexpr int Blank = 0;
@@ -20,7 +19,7 @@ private:
     bool AllowrdNumber(int num) const;
 
 public:
-    numerical();
+    NumericalBoard();
 
     bool update_board(const bgf::Move<int> &move) override;
     bool is_win(const bgf::Player<int> &player) const override;
@@ -37,5 +36,3 @@ public:
     The_Random_Player(std::string name, int symbol);
     std::optional<bgf::Move<int>> choose_move() override;
 };
-
-#endif

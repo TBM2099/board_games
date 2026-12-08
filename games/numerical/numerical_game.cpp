@@ -1,19 +1,19 @@
 #include "numerical_game.h"
 #include <iostream>
 
-// ==================== numerical ====================
+// ==================== NumericalBoard ====================
 
-numerical::numerical()
+NumericalBoard::NumericalBoard()
     : bgf::Board<int>(3, 3, Blank)
 {
 }
 
-bool numerical::odd_turn() const
+bool NumericalBoard::odd_turn() const
 {
     return (n_moves % 2 == 0);
 }
 
-bool numerical::AllowrdNumber(int num) const
+bool NumericalBoard::AllowrdNumber(int num) const
 {
     if (num < 1 || num > 9)
     {
@@ -34,7 +34,7 @@ bool numerical::AllowrdNumber(int num) const
     }
 }
 
-bool numerical::update_board(const bgf::Move<int> &move)
+bool NumericalBoard::update_board(const bgf::Move<int> &move)
 {
     int x = move.get_x();
     int y = move.get_y();
@@ -56,7 +56,7 @@ bool numerical::update_board(const bgf::Move<int> &move)
     return true;
 }
 
-bool numerical::is_win(const bgf::Player<int> &player) const
+bool NumericalBoard::is_win(const bgf::Player<int> &player) const
 {
     for (int i = 0; i < 3; ++i)
     {
@@ -95,12 +95,12 @@ bool numerical::is_win(const bgf::Player<int> &player) const
     return false;
 }
 
-bool numerical::is_draw(const bgf::Player<int> &player) const
+bool NumericalBoard::is_draw(const bgf::Player<int> &player) const
 {
     return (n_moves == 9 && !is_win(player));
 }
 
-std::vector<bgf::Move<int>> numerical::get_valid_moves(int symbol) const
+std::vector<bgf::Move<int>> NumericalBoard::get_valid_moves(int symbol) const
 {
     std::vector<bgf::Move<int>> moves;
 

@@ -1,10 +1,16 @@
 #include "../../core/BoardGame_Framework.h"
 #include "../../games/xo/XO_Game.h"
 #include "../../games/infinity_xo/InfinityBoard.h"
+#include "../../games/memory_xo/memory_xo.h"
+#include "../../games/numerical/numerical_game.h"
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
+#include "numerical_console_ui.h"
 #include "InfinityConsolUI.h"
 
 #include <iostream>
+#include <iostream>
+#include <limits>
+#include <memory>
 
 void play_xo()
 {
@@ -15,7 +21,7 @@ void play_xo()
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
-void play_infinty()
+void play_infinity()
 {
     auto ui = std::make_shared<InfinityConsoleUI>();
     auto board = std::make_shared<InfinityBoard>();
@@ -24,24 +30,24 @@ void play_infinty()
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
-// void play_memory()
-// {
-//     auto ui = std::make_shared<XOConsoleUI>();
-//     auto board = std::make_shared<XOBoard>();
-//     auto players = ui->setup_players();
+void play_memory()
+{
+    auto ui = std::make_shared<MemoryXOConsoleUI>();
+    auto board = std::make_shared<MemoryXOBoard>();
+    auto players = ui->setup_players();
 
-//     bgf::GameEngine<char> game(board, players, ui);
-//     game.run();
-// }
-// void play_numerical()
-// {
-//     auto ui = std::make_shared<XOConsoleUI>();
-//     auto board = std::make_shared<XOBoard>();
-//     auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+void play_numerical()
+{
+    auto ui = std::make_shared<NumericalConsoleUI>();
+    auto board = std::make_shared<NumericalBoard>();
+    auto players = ui->setup_players();
 
-//     bgf::GameEngine<char> game(board, players, ui);
-//     game.run();
-// }
+    bgf::GameEngine<int> game(board, players, ui);
+    game.run();
+}
 
 int main()
 {
@@ -52,6 +58,8 @@ int main()
                   << "==============================\n"
                   << "1. Classic X-O (3x3)\n"
                   << "2. Infinity X-O (3x3)\n"
+                  << "3. Numerical X-O (3x3)\n"
+                  << "4. Memory X-O (3x3)\n"
                   << "0. Exit\n"
                   << "Choose a game: ";
 
@@ -72,7 +80,13 @@ int main()
             play_xo();
             break;
         case 2:
-            play_infinty();
+            play_infinity();
+            break;
+        case 3:
+            play_numerical();
+            break;
+        case 4:
+            play_memory();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
