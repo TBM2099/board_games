@@ -1,24 +1,22 @@
-// File with team details and who did which part of the code
-SECTION:       S05
+SECTION:       S23/S24
 
-ZIP_FILE:      CS213_A2_Part2_S05_ID1_ID2_ID3_ID4.zip
+ZIP_FILE:      A3_S24_Part1_ESraa_20253050_20253072_20253073_20253081.zip
 
-ID1:           20250001
-NAME1:         Full Name
-FILES1:        Memory.h, Memory.cpp
+ID1:           20253050
+NAME1:         Hatem Ahmed
+FILES1:        (Memory XO files)
 
-ID2:           20250002
-NAME2:         Full Name
-FILES2:        CPU.h, CPU.cpp
+ID2:           20253072
+NAME2:         Alaa Al-Deen Nabil
+FILES2:        main.cpp
 
-ID3:           20250003
-NAME3:         Full Name
-FILES3:        Machine.h, Machine.cpp
+ID3:           20253073
+NAME3:         Mohammed Mazen Al-Sofi
+FILES3:        (Infinity XO files)
 
-ID4:           20250004
-NAME4:         Full Name
-FILES4:        A2-S05-IDs.cpp
+ID4:           20253081
+NAME4:         Mohammed Abdulmalik 
+FILES4:        (Numerical XO files)
 
-GITHUB:        https://github.com/...
-VIDEO_DESIGN:  https://youtube.com/...
-VIDEO_GUI:     https://youtube.com/...   (leave blank if no GUI)
+GITHUB:  https://github.com/TBM2099/board_games.git 
+   
