@@ -6,6 +6,8 @@
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
 #include "numerical_console_ui.h"
 #include "InfinityConsolUI.h"
+#include "../../games/FiveByFive_XO/5.5_xo.h"
+
 
 #include <iostream>
 #include <iostream>
@@ -49,6 +51,16 @@ void play_numerical()
     game.run();
 }
 
+void play_FiveByFive()
+{
+    auto ui = std::make_shared<FiveByFiveConsoleUI>();
+    auto board = std::make_shared<FiveByFiveBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main()
 {
     while (true)
@@ -60,6 +72,7 @@ int main()
                   << "2. Infinity X-O (3x3)\n"
                   << "3. Numerical X-O (3x3)\n"
                   << "4. Memory X-O (3x3)\n"
+                 << "5. FiveByFive X-O (5x5)\n"
                   << "0. Exit\n"
                   << "Choose a game: ";
 
@@ -87,6 +100,9 @@ int main()
             break;
         case 4:
             play_memory();
+            break;
+        case 5:
+            play_FiveByFive();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
