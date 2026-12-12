@@ -62,7 +62,7 @@ void play_numerical()
     game.run();
 }
 
-void play_FiveByFive()
+ void play_FiveByFive()
 {
     auto ui = std::make_shared<FiveByFiveConsoleUI>();
     auto board = std::make_shared<FiveByFiveBoard>();
