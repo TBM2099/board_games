@@ -27,12 +27,12 @@ public:
     std::vector<bgf::Move<int>> get_valid_moves(int symbol) const override;
 };
 
-class The_Random_Player : public bgf::Player<int>
+class RandomPlayer : public bgf::Player<int>
 {
 private:
     std::mt19937 rng{std::random_device{}()};
 
 public:
-    The_Random_Player(std::string name, int symbol);
+    RandomPlayer(std::string name, int symbol);
     std::optional<bgf::Move<int>> choose_move() override;
 };

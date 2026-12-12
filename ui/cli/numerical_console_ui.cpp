@@ -17,7 +17,7 @@ std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_playe
     std::shared_ptr<bgf::Player<int>> p1;
     if (type1 == bgf::PlayerType::RANDOM || type1 == bgf::PlayerType::AI)
     {
-        p1 = std::make_shared<The_Random_Player>(name1, 1);
+        p1 = std::make_shared<RandomPlayer>(name1, 1);
     }
     else
     {
@@ -30,7 +30,7 @@ std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_playe
     std::shared_ptr<bgf::Player<int>> p2;
     if (type2 == bgf::PlayerType::RANDOM || type2 == bgf::PlayerType::AI)
     {
-        p2 = std::make_shared<The_Random_Player>(name2, 2);
+        p2 = std::make_shared<RandomPlayer>(name2, 2);
     }
     else
     {

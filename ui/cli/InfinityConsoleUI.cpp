@@ -1,4 +1,4 @@
-#include "InfinityConsolUI.h"
+#include "InfinityConsoleUI.h"
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
 
 InfinityConsoleUI::InfinityConsoleUI()

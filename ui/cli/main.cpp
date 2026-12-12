@@ -3,13 +3,13 @@
 #include "../../games/infinity_xo/InfinityBoard.h"
 #include "../../games/memory_xo/memory_xo.h"
 #include "../../games/numerical/numerical_game.h"
+#include "../../games/misere/Misere_Game.h"
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
+
 #include "numerical_console_ui.h"
-#include "InfinityConsolUI.h"
-#include "../../games/FiveByFive_XO/5.5_xo.h"
+#include "InfinityConsoleUI.h"
+#include "MisereConsoleUI.h"
 
-
-#include <iostream>
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -18,6 +18,15 @@ void play_xo()
 {
     auto ui = std::make_shared<XOConsoleUI>();
     auto board = std::make_shared<XOBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+void play_misere()
+{
+    auto ui = std::make_shared<MisereConsoleUI>();
+    auto board = std::make_shared<MisereBoard>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -72,7 +81,7 @@ int main()
                   << "2. Infinity X-O (3x3)\n"
                   << "3. Numerical X-O (3x3)\n"
                   << "4. Memory X-O (3x3)\n"
-                 << "5. FiveByFive X-O (5x5)\n"
+                  << "5. Misere X-O (3x3)\n"
                   << "0. Exit\n"
                   << "Choose a game: ";
 
@@ -85,7 +94,10 @@ int main()
         }
 
         if (choice == 0)
+        {
+            std::cout << "Program ended.";
             break;
+        }
 
         switch (choice)
         {
@@ -102,7 +114,7 @@ int main()
             play_memory();
             break;
         case 5:
-            play_FiveByFive();
+            play_misere();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";

@@ -123,14 +123,14 @@ std::vector<bgf::Move<int>> NumericalBoard::get_valid_moves(int symbol) const
     return moves;
 }
 
-// ==================== The_Random_Player ====================
+// ==================== RandomPlayer ====================
 
-The_Random_Player::The_Random_Player(std::string name, int symbol)
+RandomPlayer::RandomPlayer(std::string name, int symbol)
     : bgf::Player<int>(name, symbol, bgf::PlayerType::RANDOM)
 {
 }
 
-std::optional<bgf::Move<int>> The_Random_Player::choose_move()
+std::optional<bgf::Move<int>> RandomPlayer::choose_move()
 {
     const bgf::Board<int> *board = this->get_board_ptr();
     if (!board)
