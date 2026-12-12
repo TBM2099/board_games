@@ -5,6 +5,8 @@
 #include "../../games/numerical/numerical_game.h"
 #include "../../games/misere/Misere_Game.h"
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
+#include "../../games/five_by_five_xo/FiveByFive_Game.h"
+
 
 #include "numerical_console_ui.h"
 #include "InfinityConsoleUI.h"
@@ -82,6 +84,7 @@ int main()
                   << "3. Numerical X-O (3x3)\n"
                   << "4. Memory X-O (3x3)\n"
                   << "5. Misere X-O (3x3)\n"
+                  << "6. five by five X-O (3x3)\n"
                   << "0. Exit\n"
                   << "Choose a game: ";
 
@@ -115,6 +118,9 @@ int main()
             break;
         case 5:
             play_misere();
+            break;
+        case 6:
+            play_FiveByFive();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
