@@ -18,6 +18,7 @@ public:
     bool update_board(const bgf::Move<char> &move) override;
     bool undo_move(const bgf::Move<char> &move) override;
     int count_sequences(char symbol) const;
+    bool is_lose(const bgf::Player<char>& player) const override;
     bool is_win(const bgf::Player<char> &player) const override;
     bool is_draw(const bgf::Player<char> &player) const override;
 
@@ -26,3 +27,33 @@ public:
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 
+
+// ==================== FiveByFiveConsoleUI ====================
+
+
+class  FiveByFiveConsoleUI : public bgf::ConsoleUI<char>
+{
+public:
+     FiveByFiveConsoleUI();
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char> &player) override;
+};
+
+// ==================== FiveByFiveAIPlayer ====================
+
+class FiveByFiveAIPlayer : public bgf::Player<char>
+{
+private:
+    char opponent_symbol() const;
+
+    int minimax(FiveByFiveBoard& sim_board, int depth, bool is_maximizing) const;
+    int evaluate_three_cells(char a, char b, char c) const;
+
+    int evaluate_board(const FiveByFiveBoard& sim_board) const;
+    static constexpr int MAX_DEPTH = 3;
+public:
+    FiveByFiveAIPlayer(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
