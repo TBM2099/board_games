@@ -60,15 +60,15 @@ void play_numerical()
     game.run();
 }
 
-void play_FiveByFive()
-{
-    auto ui = std::make_shared<FiveByFiveConsoleUI>();
-    auto board = std::make_shared<FiveByFiveBoard>();
-    auto players = ui->setup_players();
+// void play_FiveByFive()
+// {
+//     auto ui = std::make_shared<FiveByFiveConsoleUI>();
+//     auto board = std::make_shared<FiveByFiveBoard>();
+//     auto players = ui->setup_players();
 
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
+//     bgf::GameEngine<char> game(board, players, ui);
+//     game.run();
+// }
 
 int main()
 {
@@ -82,6 +82,7 @@ int main()
                   << "3. Numerical X-O (3x3)\n"
                   << "4. Memory X-O (3x3)\n"
                   << "5. Misere X-O (3x3)\n"
+                  << "6. 5x5 X-O\n"
                   << "0. Exit\n"
                   << "Choose a game: ";
 
