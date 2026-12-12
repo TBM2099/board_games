@@ -3,6 +3,8 @@
 #include <iostream>
 #include <limits>
 
+
+
 // ==================== FiveByFiveBoard ====================
 
 FiveByFiveBoard::FiveByFiveBoard()
@@ -304,6 +306,11 @@ std::optional<bgf::Move<char>> FiveByFiveConsoleUI::get_human_move(const bgf::Pl
 
 // ==================== FiveByFiveAIPlayer ====================
 
+
+FiveByFiveAIPlayer::FiveByFiveAIPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI)
+{
+}
 
 char FiveByFiveAIPlayer::opponent_symbol() const
 {
