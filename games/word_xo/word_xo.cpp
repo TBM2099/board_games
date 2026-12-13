@@ -9,6 +9,8 @@
 
 // ==================== WordBoard ====================
 
+std::unordered_set<std::string> WordBoard::dictionary;
+
 WordBoard::WordBoard()
     : bgf::Board<char>(3, 3, BLANK) {
       
@@ -162,7 +164,22 @@ WordConsoleUI::WordConsoleUI()
 }
 
 std::array<std::shared_ptr<bgf::Player<char>>, 2> WordConsoleUI::setup_players() {
-    auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+
+    auto ask_difficulty = []() -> int {
+    std::cout << "Choose difficulty:\n"
+              << "1. Easy\n"
+              << "2. Medium\n"
+              << "3. Hard\n> ";
+    int choice = 0;
+    while (!(std::cin >> choice) || choice < 1 || choice > 3) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid choice. Enter 1, 2, or 3: ";
+    }
+    return choice;
+    };
+
+    auto create_player = [this,&ask_difficulty](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
         std::string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
 
@@ -170,7 +187,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> WordConsoleUI::setup_players()
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         case bgf::PlayerType::AI:
-            return std::make_shared<WordMinimaxPlayer>(name, symbol);
+            return std::make_shared<WordMinimaxPlayer>(name, symbol ,ask_difficulty());
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
@@ -217,3 +234,78 @@ std::optional<bgf::Move<char>> WordConsoleUI::get_human_move(const bgf::Player<c
 }
 
 
+// ==================== WordMinimaxPlayer ====================
+
+WordMinimaxPlayer::WordMinimaxPlayer(std::string name, char symbol, int max_depth)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI),
+      max_depth(max_depth) {
+}
+
+int WordMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth_left, bool ai_turn) const {
+    if (depth_left == 0) return 0;
+
+    std::vector<bgf::Move<char>> moves = sim_board.get_valid_moves(this->symbol);
+    if (moves.empty()) return 0;
+
+    int best_score = ai_turn ? -1000 : 1000;
+
+    for (const auto& move : moves) {
+        sim_board.update_board(move);
+
+        int score;
+        if (sim_board.is_win(*this)) {
+            score = ai_turn ? (10 + depth_left) : -(10 + depth_left);
+        } else {
+            score = minimax(sim_board, depth_left - 1, !ai_turn);
+        }
+
+        sim_board.undo_move(move);
+
+        if (ai_turn) best_score = std::max(best_score, score);
+        else         best_score = std::min(best_score, score);
+
+        if (ai_turn && score > 10) break;
+        if (!ai_turn && score < -10) break;
+    }
+    return best_score;
+}
+
+std::optional<bgf::Move<char>> WordMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* board = this->get_board_ptr();
+    if (!board) return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> sim_board = board->clone();
+    if (!sim_board) return std::nullopt;
+
+    std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
+    if (candidates.empty()) return std::nullopt;
+
+    int depth = max_depth;
+    int empty_cells = 9 - sim_board->get_n_moves();
+    if (empty_cells > 6 && depth > 2) depth = 2;
+
+    int best_score = -1000;
+    std::vector<bgf::Move<char>> best_moves;
+
+    for (const auto& move : candidates) {
+        sim_board->update_board(move);
+
+        int score;
+        if (sim_board->is_win(*this)) score = 10 + depth;
+        else                          score = minimax(*sim_board, depth - 1, false);
+
+        sim_board->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_moves.clear();
+            best_moves.push_back(move);
+        } else if (score == best_score) {
+            best_moves.push_back(move);
+        }
+    }
+
+    static std::mt19937 rng{ std::random_device{}() };
+    std::uniform_int_distribution<size_t> pick(0, best_moves.size() - 1);
+    return best_moves[pick(rng)];
+}

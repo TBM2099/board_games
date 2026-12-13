@@ -8,6 +8,9 @@
 #include <string>
 #include <vector>
 
+
+// ==================== WordBoard ====================
+
 class WordBoard : public bgf::Board<char>
 {
 private:
@@ -45,20 +48,29 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-class WordConsoleUI : public bgf::ConsoleUI<char>
+// ==================== WordMinimaxPlayer ====================
+// Smart AI. The difficulty is just "how many turns ahead it thinks" (max_depth):
+//   1 = Easy, 2 = Medium, 3 = Hard
+class WordMinimaxPlayer : public bgf::Player<char>
 {
-public:
-    WordConsoleUI();
+private:
+    int max_depth;
 
-    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
-    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char> &player) override;
+    // Returns a score from the AI's point of view:
+    //   positive = good for the AI, negative = good for the opponent, 0 = nothing special
+    int minimax(bgf::Board<char>& sim_board, int depth_left, bool ai_turn) const;
+
+public:
+    WordMinimaxPlayer(std::string name, char symbol, int max_depth);
+
+    std::optional<bgf::Move<char>> choose_move() override;
 };
+
+
+
+
+
+
+
+
+
