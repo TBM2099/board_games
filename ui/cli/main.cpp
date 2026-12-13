@@ -6,11 +6,13 @@
 #include "../../games/misere/Misere_Game.h"
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
 #include "../../games/five_by_five_xo/FiveByFive_Game.h"
+#include "../../games/word_xo/word_xo.h"
 
 
 #include "numerical_console_ui.h"
 #include "InfinityConsoleUI.h"
 #include "MisereConsoleUI.h"
+#include "WordConsoleUI.h"
 
 #include <iostream>
 #include <limits>
@@ -72,6 +74,16 @@ void play_numerical()
     game.run();
 }
 
+ void play_WORD()
+{
+    auto ui = std::make_shared<WordConsoleUI>();
+    auto board = std::make_shared<WordBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main()
 {
     while (true)
@@ -84,7 +96,8 @@ int main()
                   << "3. Numerical X-O (3x3)\n"
                   << "4. Memory X-O (3x3)\n"
                   << "5. Misere X-O (3x3)\n"
-                  << "6. five by five X-O (3x3)\n"
+                  << "6. five by five X-O (5x5)\n"
+                  << "7. Word X-O (3x3)\n"
                   << "0. Exit\n"
                   << "Choose a game: ";
 
@@ -121,6 +134,9 @@ int main()
             break;
         case 6:
             play_FiveByFive();
+            break;
+        case 7:
+            play_WORD();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";

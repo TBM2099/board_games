@@ -1,6 +1,6 @@
 // File: common/MinimaxPlayer.h
 #pragma once
-#include "BoardGame_Framework.h"
+#include "../../core/BoardGame_Framework.h"
 #include <algorithm>
 #include <limits>
 #include <optional>
@@ -19,6 +19,7 @@ protected:
     // --- 4 virtual hooks to customize any game without modifying the Minimax algorithm ---
 
     // 1. Generate candidate moves (default: calls get_valid_moves on the board)
+    
     virtual std::vector<bgf::Move<T>> get_candidate_moves(
         const bgf::Board<T> &board, bool is_maximizing) const
     {
