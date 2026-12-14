@@ -3,7 +3,17 @@
 #include <vector>
 #include <memory>
 
-DiamondBoard::DiamondBoard() : bgf::Board<char>(DIM_, DIM_, BLANK) {};
+DiamondBoard::DiamondBoard() : bgf::Board<char>(DIM_, DIM_, BLANK)
+{
+    for (int i = 0; i < DIM_; i++)
+    {
+        for (int j = 0; j < DIM_; j++)
+        {
+            if (!is_diamond(i, j))
+                board[i][j] = '#';
+        }
+    }
+};
 
 bool DiamondBoard::update_board(const bgf::Move<char> &move)
 {
@@ -18,23 +28,6 @@ bool DiamondBoard::update_board(const bgf::Move<char> &move)
 
     board[x][y] = sym;
     ++n_moves;
-    return true;
-}
-
-bool DiamondBoard::is_diamond(int x, int y) const
-{
-
-    if (!in_bounds(x, y))
-    {
-        return false;
-    }
-
-    int center = DIM_ / 2;
-    if (!(std::abs(center - x) + std::abs(center - y) <= center))
-    {
-        return false;
-    }
-
     return true;
 }
 

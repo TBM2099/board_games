@@ -7,11 +7,13 @@
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
 #include "../../games/five_by_five_xo/FiveByFive_Game.h"
 #include "../../games/word_xo/word_xo.h"
+#include "../../games/diamond/Diamond_Game.h"
 
 #include "numerical_console_ui.h"
 #include "InfinityConsoleUI.h"
 #include "MisereConsoleUI.h"
 #include "WordConsoleUI.h"
+#include "DiamondConsoleUI.h"
 
 #include <iostream>
 #include <limits>
@@ -21,6 +23,15 @@ void play_xo()
 {
     auto ui = std::make_shared<XOConsoleUI>();
     auto board = std::make_shared<XOBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+void play_diamond()
+{
+    auto ui = std::make_shared<DiamondConsoleUI>();
+    auto board = std::make_shared<DiamondBoard>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -63,7 +74,7 @@ void play_numerical()
     game.run();
 }
 
-void play_FiveByFive()
+void play_five_by_five()
 {
     auto ui = std::make_shared<FiveByFiveConsoleUI>();
     auto board = std::make_shared<FiveByFiveBoard>();
@@ -73,7 +84,7 @@ void play_FiveByFive()
     game.run();
 }
 
-void play_WORD()
+void play_word()
 {
     auto ui = std::make_shared<WordConsoleUI>();
     auto board = std::make_shared<WordBoard>();
@@ -97,6 +108,7 @@ int main()
                   << "5. Misere X-O (3x3)\n"
                   << "6. five by five X-O (5x5)\n"
                   << "7. Word X-O (3x3)\n"
+                  << "8. Diamond X-O (5x5)\n"
                   << "0. Exit\n"
                   << "Choose a game: ";
 
@@ -132,10 +144,13 @@ int main()
             play_misere();
             break;
         case 6:
-            play_FiveByFive();
+            play_five_by_five();
             break;
         case 7:
-            play_WORD();
+            play_word();
+            break;
+        case 8:
+            play_diamond();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
