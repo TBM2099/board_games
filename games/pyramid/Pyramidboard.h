@@ -9,6 +9,7 @@ class PyramidBoard : public bgf::Board<char>
 private:
     static constexpr char BLANK = ' ';
     static constexpr char WALL = '#';
+    static constexpr int PLAYABLE_CELLS = 9;
 
 public:
     PyramidBoard();

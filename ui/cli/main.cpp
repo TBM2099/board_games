@@ -7,7 +7,7 @@
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
 #include "../../games/five_by_five_xo/FiveByFive_Game.h"
 #include "../../games/word_xo/word_xo.h"
-
+#include "../../games/pyramid/PyramidBoard.h"
 
 #include "numerical_console_ui.h"
 #include "InfinityConsoleUI.h"
@@ -64,7 +64,7 @@ void play_numerical()
     game.run();
 }
 
- void play_FiveByFive()
+void play_FiveByFive()
 {
     auto ui = std::make_shared<FiveByFiveConsoleUI>();
     auto board = std::make_shared<FiveByFiveBoard>();
@@ -74,7 +74,7 @@ void play_numerical()
     game.run();
 }
 
- void play_WORD()
+void play_WORD()
 {
     auto ui = std::make_shared<WordConsoleUI>();
     auto board = std::make_shared<WordBoard>();
