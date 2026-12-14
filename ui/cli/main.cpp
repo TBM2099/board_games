@@ -7,7 +7,6 @@
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
 #include "../../games/five_by_five_xo/FiveByFive_Game.h"
 #include "../../games/word_xo/word_xo.h"
-#include "../../games/pyramid/PyramidBoard.h"
 
 #include "numerical_console_ui.h"
 #include "InfinityConsoleUI.h"

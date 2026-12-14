@@ -75,3 +75,7 @@ bool PyramidBoard::is_win(const bgf::Player<char> &player) const
            (board[0][2] == s && board[1][1] == s && board[2][0] == s) ||
            (board[0][2] == s && board[1][3] == s && board[2][4] == s);
 }
+
+bool PyramidBoard::is_draw(const bgf::Player<char>& player) const {
+    return n_moves == 9 && !is_win(player);
+}
