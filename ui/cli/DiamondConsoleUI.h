@@ -1,14 +1,12 @@
 #pragma once
 
 #include "../../core/BoardGame_Framework.h"
-#include <array>
-#include <memory>
-#include <optional>
+#include "../../games/diamond/Diamond_Game.h"
 
-class four_X_fourConsoleUI : public bgf::ConsoleUI<char>
+class DiamondConsoleUI : public bgf::ConsoleUI<char>
 {
 public:
-    four_X_fourConsoleUI();
+    DiamondConsoleUI();
 
     std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
     std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char> &player) override;
