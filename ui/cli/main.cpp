@@ -7,9 +7,7 @@
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
 #include "../../games/five_by_five_xo/FiveByFive_Game.h"
 #include "../../games/word_xo/word_xo.h"
-
 #include "../../games/pyramid/PyramidBoard.h"
-
 #include "../../games/diamond/Diamond_Game.h"
 
 #include "PyramidConsoleUI.h"
@@ -122,7 +120,7 @@ int main()
                   << "5. Misere X-O (3x3)\n"
                   << "6. five by five X-O (5x5)\n"
                   << "7. Word X-O (3x3)\n"
-                  << "8. Pyramid X-O\n"
+                  << "8. Pyramid X-O (3x5)\n"
                   << "9. Diamond X-O (5x5)\n"
                   << "0. Exit\n"
                   << "Choose a game: ";
@@ -164,7 +162,7 @@ int main()
         case 7:
             play_word();
             break;
-        case 9:
+        case 8:
             play_Pyraimd();
             break;
         case 9:
