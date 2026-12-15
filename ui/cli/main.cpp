@@ -164,11 +164,11 @@ int main()
         case 7:
             play_word();
             break;
-        case 8:
-            play_diamond();
-            break;
         case 9:
             play_Pyraimd();
+            break;
+        case 9:
+            play_diamond();
             break;
 
         default:
