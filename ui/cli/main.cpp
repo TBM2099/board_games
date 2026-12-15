@@ -7,7 +7,9 @@
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
 #include "../../games/five_by_five_xo/FiveByFive_Game.h"
 #include "../../games/word_xo/word_xo.h"
+#include "../../games/pyramid/PyramidBoard.h"
 
+#include "PyramidConsoleUI.h"
 #include "numerical_console_ui.h"
 #include "InfinityConsoleUI.h"
 #include "MisereConsoleUI.h"
@@ -83,6 +85,16 @@ void play_WORD()
     game.run();
 }
 
+void play_Pyraimd()
+{
+    auto ui = std::make_shared<PyramidConsoleUI>();
+    auto board = std::make_shared<PyramidBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main()
 {
     while (true)
@@ -97,6 +109,7 @@ int main()
                   << "5. Misere X-O (3x3)\n"
                   << "6. five by five X-O (5x5)\n"
                   << "7. Word X-O (3x3)\n"
+                  << "8. Pyramid X-O\n"
                   << "0. Exit\n"
                   << "Choose a game: ";
 
@@ -137,6 +150,10 @@ int main()
         case 7:
             play_WORD();
             break;
+        case 8:
+            play_Pyraimd();
+            break;
+
         default:
             std::cout << "Invalid choice. Try again.\n";
             break;
