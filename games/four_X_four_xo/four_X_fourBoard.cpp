@@ -116,3 +116,46 @@ std::vector<bgf::Move<char>> four_X_fourBoard::get_valid_moves(char symbol) cons
 
     return moves;
 }
+
+// ==================== minimax ====================
+
+four_X_fourMinimaxPlayer::four_X_fourMinimaxPlayer(std::string name, char symbol, char opponent_symbol)
+    : MinimaxPlayer<char>(name, symbol, opponent_symbol)
+{
+}
+
+int four_X_fourMinimaxPlayer::get_max_depth() const
+{
+    // Pieces can move back and forth forever, so the search must stop somewhere
+    return 5;
+}
+
+int four_X_fourMinimaxPlayer::evaluate_heuristic(const bgf::Board<char> &board) const
+{
+    const auto *game_board = dynamic_cast<const four_X_fourBoard *>(&board);
+    if (!game_board)
+        return 0;
+
+    int score = 0;
+
+    for (const auto &line : game_board->get_lines())
+    {
+        int mine = 0;
+        int theirs = 0;
+
+        for (char cell : line)
+        {
+            if (cell == this->symbol)
+                ++mine;
+            else if (cell == this->opp_symbol)
+                ++theirs;
+        }
+
+        if (theirs == 0 && mine == 2)
+            score += 10;
+        if (mine == 0 && theirs == 2)
+            score -= 10;
+    }
+
+    return score;
+}

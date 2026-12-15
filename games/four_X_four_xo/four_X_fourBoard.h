@@ -1,6 +1,8 @@
 #pragma once
 
 #include "../../core/BoardGame_Framework.h"
+#include "../common/MinimaxPlayer.h"
+
 #include <array>
 #include <memory>
 #include <vector>
@@ -26,4 +28,14 @@ public:
 
     // All groups of 3 adjacent cells (used by is_win and by the AI)
     std::vector<std::array<char, 3>> get_lines() const;
+};
+//~~~~~~~~~*** MINIMAX_PLAYER *** ~~~~~~~~~//
+class four_X_fourMinimaxPlayer : public MinimaxPlayer<char>
+{
+protected:
+    int get_max_depth() const override;
+    int evaluate_heuristic(const bgf::Board<char> &board) const override;
+
+public:
+    four_X_fourMinimaxPlayer(std::string name, char symbol, char opponent_symbol);
 };
