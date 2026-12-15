@@ -55,7 +55,8 @@ bool PyramidBoard::undo_move(const bgf::Move<char> &move)
     }
 
     board[x][y] = BLANK;
-    --n_moves;
+    ++n_moves;
+    return true;
 }
 
 std::unique_ptr<bgf::Board<char>> PyramidBoard::clone() const
