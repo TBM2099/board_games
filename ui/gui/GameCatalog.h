@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../framework/WindowBase.h"
+#include "WindowBase.h"
 #include <memory>
 #include <string>
 #include <vector>

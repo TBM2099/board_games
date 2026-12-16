@@ -1,5 +1,5 @@
 #include "NumericalGui.h"
-#include "../../../games/numerical/numerical_game.h"
+#include "../../games/numerical/numerical_game.h"
 
 std::string NumericalGui::title() const
 {
@@ -14,6 +14,11 @@ std::string NumericalGui::hint() const
 std::shared_ptr<bgf::Board<int>> NumericalGui::make_board() const
 {
     return std::make_shared<NumericalBoard>();
+}
+
+NumericalGui::PlayerPtr NumericalGui::make_smart_ai(const std::string &name, int self, int opponent) const
+{
+    return std::make_shared<NumericalMinimaxPlayer>(name, self, opponent);
 }
 
 std::vector<std::string> NumericalGui::palette() const

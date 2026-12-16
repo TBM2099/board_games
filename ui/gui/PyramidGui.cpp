@@ -1,6 +1,6 @@
 #include "PyramidGui.h"
-#include "../../../games/pyramid/Pyramidboard.h"
-#include "../../../games/common/MinimaxPlayer.h"
+#include "../../games/pyramid/Pyramidboard.h"
+#include "../../games/common/MinimaxPlayer.h"
 
 std::string PyramidGui::title() const
 {

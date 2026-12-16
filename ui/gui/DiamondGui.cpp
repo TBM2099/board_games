@@ -1,5 +1,5 @@
 #include "DiamondGui.h"
-#include "../../../games/diamond/Diamond_Game.h"
+#include "../../games/diamond/Diamond_Game.h"
 
 std::string DiamondGui::title() const
 {

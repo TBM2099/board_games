@@ -1,5 +1,5 @@
 #include "FourByFourGui.h"
-#include "../../../games/four_by_four_xo/FourByFour_Game.h"
+#include "../../games/four_by_four_xo/FourByFour_Game.h"
 
 std::string FourByFourGui::title() const
 {

@@ -1,5 +1,5 @@
 #include "MemoryGui.h"
-#include "../../../games/memory_xo/memory_xo.h"
+#include "../../games/memory_xo/Memory_Game.h"
 
 std::string MemoryGui::title() const
 {
@@ -14,6 +14,11 @@ std::string MemoryGui::hint() const
 std::shared_ptr<bgf::Board<char>> MemoryGui::make_board() const
 {
     return std::make_shared<MemoryXOBoard>();
+}
+
+MemoryGui::PlayerPtr MemoryGui::make_smart_ai(const std::string &name, char self, char opponent) const
+{
+    return std::make_shared<MemoryMinimaxPlayer>(name, self, opponent);
 }
 
 gui::CellView MemoryGui::cell_view(int row, int col, const char &value) const

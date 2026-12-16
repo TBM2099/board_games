@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../framework/GameWindow.h"
+#include "GameWindow.h"
 
 // Board<int>: the "symbol" of a move is the number being placed.
 class NumericalGui : public gui::GameWindow<int>
@@ -12,6 +12,7 @@ protected:
     std::string title() const override;
     std::string hint() const override;
     std::shared_ptr<bgf::Board<int>> make_board() const override;
+    PlayerPtr make_smart_ai(const std::string &name, int self, int opponent) const override;
 
     std::vector<std::string> palette() const override;
     bool palette_enabled(int index, const Matrix &matrix) const override;

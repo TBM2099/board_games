@@ -1,5 +1,5 @@
 #include "FiveByFiveGui.h"
-#include "../../../games/five_by_five_xo/FiveByFive_Game.h"
+#include "../../games/five_by_five_xo/FiveByFive_Game.h"
 
 std::string FiveByFiveGui::title() const
 {

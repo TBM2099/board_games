@@ -1,5 +1,5 @@
 // Entry point of the Windows GUI application (all games in one program).
-#include "menu/MenuWindow.h"
+#include "MenuWindow.h"
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {

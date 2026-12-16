@@ -3,7 +3,7 @@
 #include "GuiPaint.h"
 #include "GuiTheme.h"
 #include "WindowBase.h"
-#include "../../../core/BoardGame_Framework.h"
+#include "../../core/BoardGame_Framework.h"
 
 #include <algorithm>
 #include <array>
@@ -16,11 +16,12 @@
 
 namespace gui
 {
-    enum class Mode
+    // Who controls a side: chosen separately for each player.
+    enum class PlayerKind
     {
-        TWO_PLAYERS,
-        VS_RANDOM,
-        VS_AI
+        HUMAN,
+        RANDOM,
+        AI
     };
 
     // How one board cell should look on screen.
@@ -37,9 +38,8 @@ namespace gui
      * Generic window for any grid game built on the bgf framework.
      *
      * It owns a bgf::GameEngine, draws the board as a grid of buttons, shows
-     * the status, and lets Human / Random / Smart AI players take turns.
-     * A concrete game only overrides a few small hooks (title, board,
-     * smart AI, ...), exactly like a game only overrides Board in the core.
+     * the status, and lets each player be Human / Random / Smart AI with an
+     * editable name. A concrete game only overrides a few small hooks.
      */
     template <typename T>
     class GameWindow : public WindowBase
@@ -55,12 +55,26 @@ namespace gui
         {
             if (font_cell_)
                 DeleteObject(font_cell_);
+            if (font_btn_)
+                DeleteObject(font_btn_);
         }
 
         // Builds the window and starts the first game. Call once after construction.
         bool open()
         {
-            mode_ = has_smart_ai() ? Mode::VS_AI : Mode::VS_RANDOM;
+            const auto s = symbols();
+
+            // Which player types this game offers.
+            kinds_ = {PlayerKind::HUMAN, PlayerKind::RANDOM};
+            const bool smart = has_smart_ai();
+            if (smart)
+                kinds_.push_back(PlayerKind::AI);
+
+            choice_[0] = PlayerKind::HUMAN;
+            choice_[1] = smart ? PlayerKind::AI : PlayerKind::RANDOM;
+            for (int i = 0; i < 2; ++i)
+                auto_name_[i] = default_name(i, choice_[i]);
+
             start_new_game(); // creates the board, so we know its size
 
             rows_ = engine_->get_board().get_rows();
@@ -81,29 +95,44 @@ namespace gui
             if (!create_window(title(), client_w, client_h))
                 return false;
 
-            // ---- top bar: mode, new game, menu ----
-            const int group_x = (client_w - 393) / 2;
-            mode_box_ = add_control("COMBOBOX", "", CBS_DROPDOWNLIST | WS_VSCROLL,
-                                    group_x, 16, 175, 160, ID_MODE);
-            modes_ = {Mode::TWO_PLAYERS, Mode::VS_RANDOM};
-            SendMessageA(mode_box_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>("Human vs Human"));
-            SendMessageA(mode_box_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>("Human vs Random"));
-            if (has_smart_ai())
-            {
-                modes_.push_back(Mode::VS_AI);
-                SendMessageA(mode_box_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>("Human vs Smart AI"));
-            }
-            for (std::size_t i = 0; i < modes_.size(); ++i)
-                if (modes_[i] == mode_)
-                    SendMessageA(mode_box_, CB_SETCURSEL, i, 0);
+            font_btn_ = theme::make_font(16, true);
 
-            add_control("BUTTON", "New Game", BS_OWNERDRAW, group_x + 185, 16, 100, 30, ID_NEW);
-            add_control("BUTTON", "Menu", BS_OWNERDRAW, group_x + 293, 16, 100, 30, ID_MENU);
+            // ---- top area: one row per player (name + type) ----
+            const int label_x = MARGIN;
+            const int edit_x = MARGIN + 78;
+            const int combo_x = edit_x + NAME_W + 8;
+
+            for (int i = 0; i < 2; ++i)
+            {
+                const int y = ROW_Y[i];
+
+                const std::string label = "Player " + to_text(s[i]) + ":";
+                add_control("STATIC", label.c_str(), SS_LEFT | SS_CENTERIMAGE,
+                            label_x, y, 74, ROW_H, ID_LABEL0 + i);
+
+                name_edit_[i] = add_control("EDIT", auto_name_[i].c_str(),
+                                            WS_BORDER | ES_AUTOHSCROLL,
+                                            edit_x, y, NAME_W, ROW_H, ID_NAME0 + i);
+                SendMessageA(name_edit_[i], EM_SETLIMITTEXT, 16, 0);
+
+                type_box_[i] = add_control("COMBOBOX", "", CBS_DROPDOWNLIST | WS_VSCROLL,
+                                           combo_x, y, TYPE_W, 160, ID_TYPE0 + i);
+                for (PlayerKind kind : kinds_)
+                    SendMessageA(type_box_[i], CB_ADDSTRING, 0,
+                                 reinterpret_cast<LPARAM>(kind_text(kind)));
+                for (std::size_t k = 0; k < kinds_.size(); ++k)
+                    if (kinds_[k] == choice_[i])
+                        SendMessageA(type_box_[i], CB_SETCURSEL, k, 0);
+            }
+
+            const int btn_x = client_w - MARGIN - BTN_W;
+            add_control("BUTTON", "New Game", BS_OWNERDRAW, btn_x, ROW_Y[0], BTN_W, ROW_H, ID_NEW);
+            add_control("BUTTON", "Menu", BS_OWNERDRAW, btn_x, ROW_Y[1], BTN_W, ROW_H, ID_MENU);
 
             // ---- status + hint ----
-            status_ = add_control("STATIC", "", SS_CENTER, MARGIN, 64, client_w - 2 * MARGIN, 28, ID_STATUS);
+            status_ = add_control("STATIC", "", SS_CENTER, MARGIN, 100, client_w - 2 * MARGIN, 28, ID_STATUS);
             SendMessageA(status_, WM_SETFONT, reinterpret_cast<WPARAM>(font_bold_), TRUE);
-            hint_ = add_control("STATIC", hint().c_str(), SS_CENTER, MARGIN, 96, client_w - 2 * MARGIN, 44, ID_HINT);
+            hint_ = add_control("STATIC", hint().c_str(), SS_CENTER, MARGIN, 130, client_w - 2 * MARGIN, 40, ID_HINT);
 
             // ---- board ----
             font_cell_ = theme::make_font(cell_size_ * 55 / 100, true);
@@ -271,11 +300,13 @@ namespace gui
     private:
         enum : int
         {
-            ID_MODE = 10,
             ID_NEW = 11,
             ID_MENU = 12,
             ID_STATUS = 13,
             ID_HINT = 14,
+            ID_TYPE0 = 20, // 20, 21
+            ID_NAME0 = 30, // 30, 31
+            ID_LABEL0 = 40, // 40, 41
             ID_CELL0 = 1000,
             ID_PALETTE0 = 2000
         };
@@ -283,11 +314,30 @@ namespace gui
 
         static constexpr int MARGIN = 20;
         static constexpr int GAP = 5;
-        static constexpr int TOP = 145;
-        static constexpr int MIN_WIDTH = 440;
+        static constexpr int TOP = 182;
+        static constexpr int MIN_WIDTH = 580;
+        static constexpr int ROW_H = 28;
+        static constexpr int NAME_W = 150;
+        static constexpr int TYPE_W = 125;
+        static constexpr int BTN_W = 120;
         static constexpr int PALETTE_W = 44;
         static constexpr int PALETTE_H = 36;
         static constexpr int PALETTE_PER_ROW = 9;
+        static constexpr int ROW_Y[2] = {16, 54};
+
+        static const char *kind_text(PlayerKind kind)
+        {
+            switch (kind)
+            {
+            case PlayerKind::HUMAN:
+                return "Human";
+            case PlayerKind::RANDOM:
+                return "Random";
+            case PlayerKind::AI:
+            default:
+                return "Smart AI";
+            }
+        }
 
         bool has_smart_ai() const
         {
@@ -295,23 +345,66 @@ namespace gui
             return make_smart_ai("AI", s[1], s[0]) != nullptr;
         }
 
-        Players make_players(Mode mode) const
+        std::string default_name(int index, PlayerKind kind) const
+        {
+            switch (kind)
+            {
+            case PlayerKind::RANDOM:
+                return "Random bot";
+            case PlayerKind::AI:
+                return "Smart AI";
+            case PlayerKind::HUMAN:
+            default:
+                return "Player " + to_text(symbols()[index]);
+            }
+        }
+
+        // Name typed in the edit box (or a default when it is empty).
+        std::string read_name(int index) const
+        {
+            std::string text;
+            if (name_edit_[index])
+            {
+                char buffer[64] = {0};
+                GetWindowTextA(name_edit_[index], buffer, sizeof(buffer));
+                text = buffer;
+            }
+            const std::size_t first = text.find_first_not_of(" \t");
+            const std::size_t last = text.find_last_not_of(" \t");
+            text = (first == std::string::npos) ? std::string() : text.substr(first, last - first + 1);
+
+            return text.empty() ? default_name(index, choice_[index]) : text;
+        }
+
+        PlayerPtr make_player(int index) const
         {
             const auto s = symbols();
-            const std::string name1 = "Player " + to_text(s[0]);
-            const std::string name2 = "Player " + to_text(s[1]);
+            const std::string name = read_name(index);
+            const T self = s[index];
+            const T other = s[1 - index];
 
-            PlayerPtr first = std::make_shared<bgf::Player<T>>(name1, s[0], bgf::PlayerType::HUMAN);
-            PlayerPtr second;
+            PlayerPtr player;
+            switch (choice_[index])
+            {
+            case PlayerKind::AI:
+                player = make_smart_ai(name, self, other);
+                if (!player)
+                    player = std::make_shared<bgf::RandomPlayer<T>>(name, self);
+                break;
+            case PlayerKind::RANDOM:
+                player = std::make_shared<bgf::RandomPlayer<T>>(name, self);
+                break;
+            case PlayerKind::HUMAN:
+            default:
+                player = std::make_shared<bgf::Player<T>>(name, self, bgf::PlayerType::HUMAN);
+                break;
+            }
+            return player;
+        }
 
-            if (mode == Mode::VS_AI)
-                second = make_smart_ai("Smart AI", s[1], s[0]);
-            if (!second && mode != Mode::TWO_PLAYERS)
-                second = std::make_shared<bgf::RandomPlayer<T>>("Computer", s[1]);
-            if (!second)
-                second = std::make_shared<bgf::Player<T>>(name2, s[1], bgf::PlayerType::HUMAN);
-
-            return {first, second};
+        Players make_players() const
+        {
+            return {make_player(0), make_player(1)};
         }
 
         // ---------------- game flow ----------------
@@ -322,7 +415,7 @@ namespace gui
                 KillTimer(hwnd_, ID_TIMER_AI);
 
             std::shared_ptr<bgf::Board<T>> new_board = make_board();
-            engine_ = std::make_unique<bgf::GameEngine<T>>(new_board, make_players(mode_), nullptr);
+            engine_ = std::make_unique<bgf::GameEngine<T>>(new_board, make_players(), nullptr);
 
             palette_selected_ = -1;
             message_.clear();
@@ -333,6 +426,27 @@ namespace gui
                 refresh();
                 schedule_ai_if_needed();
             }
+        }
+
+        void on_type_changed(int index)
+        {
+            const LRESULT sel = SendMessageA(type_box_[index], CB_GETCURSEL, 0, 0);
+            if (sel < 0 || static_cast<std::size_t>(sel) >= kinds_.size())
+                return;
+
+            choice_[index] = kinds_[static_cast<std::size_t>(sel)];
+
+            // Replace the name only if the user did not type their own.
+            char buffer[64] = {0};
+            GetWindowTextA(name_edit_[index], buffer, sizeof(buffer));
+            const std::string current = buffer;
+            if (current.empty() || current == auto_name_[index])
+            {
+                auto_name_[index] = default_name(index, choice_[index]);
+                SetWindowTextA(name_edit_[index], auto_name_[index].c_str());
+            }
+
+            start_new_game();
         }
 
         bool game_in_progress() const
@@ -461,14 +575,10 @@ namespace gui
 
         void handle_command(int id, int code)
         {
-            if (id == ID_MODE && code == CBN_SELCHANGE)
+            if (id >= ID_TYPE0 && id < ID_TYPE0 + 2)
             {
-                const LRESULT sel = SendMessageA(mode_box_, CB_GETCURSEL, 0, 0);
-                if (sel >= 0 && static_cast<std::size_t>(sel) < modes_.size())
-                {
-                    mode_ = modes_[static_cast<std::size_t>(sel)];
-                    start_new_game();
-                }
+                if (code == CBN_SELCHANGE)
+                    on_type_changed(id - ID_TYPE0);
                 return;
             }
 
@@ -476,7 +586,7 @@ namespace gui
                 return;
 
             if (id == ID_NEW)
-                start_new_game();
+                start_new_game(); // also applies the names typed in the boxes
             else if (id == ID_MENU)
                 DestroyWindow(hwnd_);
             else if (id >= ID_CELL0 && id < ID_CELL0 + static_cast<int>(cells_.size()))
@@ -498,9 +608,9 @@ namespace gui
             const int id = static_cast<int>(dis.CtlID);
 
             if (id == ID_NEW)
-                draw_button(dis, theme::ACCENT, theme::WHITE, font_bold_);
+                draw_button(dis, theme::ACCENT, theme::WHITE, font_btn_);
             else if (id == ID_MENU)
-                draw_button(dis, RGB(96, 106, 128), theme::WHITE, font_bold_);
+                draw_button(dis, RGB(96, 106, 128), theme::WHITE, font_btn_);
             else if (id >= ID_CELL0 && id < ID_CELL0 + static_cast<int>(cells_.size()))
                 draw_cell(dis, static_cast<std::size_t>(id - ID_CELL0));
             else if (id >= ID_PALETTE0 && id < ID_PALETTE0 + static_cast<int>(palette_buttons_.size()))
@@ -542,15 +652,19 @@ namespace gui
 
         HWND menu_;
         std::unique_ptr<bgf::GameEngine<T>> engine_;
-        Mode mode_ = Mode::VS_RANDOM;
-        std::vector<Mode> modes_;
+
+        std::vector<PlayerKind> kinds_;                      // types offered by this game
+        std::array<PlayerKind, 2> choice_ = {PlayerKind::HUMAN, PlayerKind::RANDOM};
+        std::array<std::string, 2> auto_name_;               // last automatically chosen name
+        std::array<HWND, 2> name_edit_ = {nullptr, nullptr};
+        std::array<HWND, 2> type_box_ = {nullptr, nullptr};
 
         int rows_ = 0;
         int cols_ = 0;
         int cell_size_ = 0;
 
         HFONT font_cell_ = nullptr;
-        HWND mode_box_ = nullptr;
+        HFONT font_btn_ = nullptr;
         HWND status_ = nullptr;
         HWND hint_ = nullptr;
         std::vector<HWND> cells_;

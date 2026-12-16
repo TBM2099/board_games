@@ -38,15 +38,7 @@ void play_xo()
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
-void play_four_by_four()
-{
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<XOBoard>();
-    auto players = ui->setup_players();
 
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
 void play_four_by_four()
 {
     auto ui = std::make_shared<FourByFourConsoleUI>();

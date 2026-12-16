@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../framework/GameWindow.h"
+#include "GameWindow.h"
 
 // Click any cell of a column: the board finds the landing row by itself.
 class FourInRowGui : public gui::GameWindow<char>

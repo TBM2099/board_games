@@ -1,6 +1,6 @@
 #include "InfinityGui.h"
-#include "../../../games/infinity_xo/InfinityBoard.h"
-#include "../../../games/infinity_xo/InfinityMinimaxPlayer.h"
+#include "../../games/infinity_xo/InfinityBoard.h"
+#include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
 
 std::string InfinityGui::title() const
 {

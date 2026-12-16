@@ -55,7 +55,7 @@ bool PyramidBoard::undo_move(const bgf::Move<char> &move)
     }
 
     board[x][y] = BLANK;
-    ++n_moves;
+    --n_moves;
     return true;
 }
 

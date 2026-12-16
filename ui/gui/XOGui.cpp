@@ -1,5 +1,5 @@
 #include "XOGui.h"
-#include "../../../games/xo/XO_Game.h"
+#include "../../games/xo/XO_Game.h"
 
 std::string XOGui::title() const
 {

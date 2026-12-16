@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../framework/GameWindow.h"
+#include "GameWindow.h"
 
 // Players are '1' and '2'; the letter being placed is chosen from the palette.
 class WordGui : public gui::GameWindow<char>

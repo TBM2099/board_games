@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../framework/GameWindow.h"
+#include "GameWindow.h"
 
 class FiveByFiveGui : public gui::GameWindow<char>
 {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../framework/GameWindow.h"
+#include "GameWindow.h"
 
 class MemoryGui : public gui::GameWindow<char>
 {
@@ -11,6 +11,7 @@ protected:
     std::string title() const override;
     std::string hint() const override;
     std::shared_ptr<bgf::Board<char>> make_board() const override;
+    PlayerPtr make_smart_ai(const std::string &name, char self, char opponent) const override;
     gui::CellView cell_view(int row, int col, const char &value) const override;
 };
 

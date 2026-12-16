@@ -1,5 +1,5 @@
 #include "FourInRowGui.h"
-#include "../../../games/four_in_row/FourInRow_Game.h"
+#include "../../games/four_in_row/FourInRow_Game.h"
 
 std::string FourInRowGui::title() const
 {

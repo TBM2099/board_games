@@ -1,5 +1,5 @@
 #include "SusGui.h"
-#include "../../../games/sus_xo/SUS_Game.h"
+#include "../../games/sus_xo/SUS_Game.h"
 
 std::string SusGui::title() const
 {

@@ -1,15 +1,15 @@
 #include "MenuWindow.h"
 #include "GameCatalog.h"
-#include "../framework/GuiPaint.h"
+#include "GuiPaint.h"
 
 namespace
 {
     constexpr int COLUMNS = 3;
-    constexpr int TILE_W = 210;
-    constexpr int TILE_H = 84;
-    constexpr int GAP = 12;
-    constexpr int MARGIN = 20;
-    constexpr int HEADER = 110;
+    constexpr int TILE_W = 260;
+    constexpr int TILE_H = 104;
+    constexpr int GAP = 14;
+    constexpr int MARGIN = 24;
+    constexpr int HEADER = 120;
     constexpr int ID_TITLE = 1;
     constexpr int ID_SUBTITLE = 2;
     constexpr int ID_TILE0 = 100;
@@ -27,11 +27,11 @@ bool MenuWindow::open()
         return false;
 
     title_label_ = add_control("STATIC", "FCAI Board Games", SS_CENTER,
-                               MARGIN, 18, client_w - 2 * MARGIN, 46, ID_TITLE);
+                               MARGIN, 20, client_w - 2 * MARGIN, 46, ID_TITLE);
     SendMessageA(title_label_, WM_SETFONT, reinterpret_cast<WPARAM>(font_title_), TRUE);
 
     subtitle_label_ = add_control("STATIC", "Choose a game to play", SS_CENTER,
-                                  MARGIN, 66, client_w - 2 * MARGIN, 26, ID_SUBTITLE);
+                                  MARGIN, 72, client_w - 2 * MARGIN, 26, ID_SUBTITLE);
 
     for (int i = 0; i < count; ++i)
     {
@@ -71,14 +71,14 @@ void MenuWindow::draw_game_tile(const DRAWITEMSTRUCT &dis, std::size_t index)
                    gui::theme::EDGE, 16);
 
     // Accent bar on the left.
-    const RECT bar = {rc.left + 12, rc.top + 16, rc.left + 16, rc.bottom - 16};
+    const RECT bar = {rc.left + 12, rc.top + 18, rc.left + 16, rc.bottom - 18};
     gui::fill_background(dis.hDC, bar, gui::theme::ACCENT);
 
-    const RECT name_rc = {rc.left + 28, rc.top + 10, rc.right - 10, rc.top + 38};
+    const RECT name_rc = {rc.left + 28, rc.top + 14, rc.right - 12, rc.top + 44};
     gui::draw_label(dis.hDC, name_rc, entry.name, font_bold_, gui::theme::INK,
                     DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
-    const RECT desc_rc = {rc.left + 28, rc.top + 40, rc.right - 10, rc.bottom - 8};
+    const RECT desc_rc = {rc.left + 28, rc.top + 48, rc.right - 12, rc.bottom - 10};
     gui::draw_label(dis.hDC, desc_rc, entry.description, font_ui_, gui::theme::MUTED,
                     DT_LEFT | DT_TOP | DT_WORDBREAK);
 }

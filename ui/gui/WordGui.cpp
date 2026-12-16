@@ -1,5 +1,5 @@
 #include "WordGui.h"
-#include "../../../games/word_xo/word_xo.h"
+#include "../../games/word_xo/word_xo.h"
 
 std::string WordGui::title() const
 {

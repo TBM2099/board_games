@@ -1,5 +1,5 @@
 #include "MisereGui.h"
-#include "../../../games/misere/Misere_Game.h"
+#include "../../games/misere/Misere_Game.h"
 
 std::string MisereGui::title() const
 {
