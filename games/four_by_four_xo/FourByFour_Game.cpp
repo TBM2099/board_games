@@ -1,13 +1,13 @@
-#include "four_X_fourBoard.h"
+#include "FourByFour_Game.h"
 #include <cstdlib>
 
-four_X_fourBoard::four_X_fourBoard() : bgf::Board<char>(SIZE, SIZE, BLANK)
+FourByFourBoard::FourByFourBoard() : bgf::Board<char>(SIZE, SIZE, BLANK)
 {
     board[0] = {'O', 'X', 'O', 'X'};
     board[3] = {'X', 'O', 'X', 'O'};
 }
 
-bool four_X_fourBoard::is_legal(const bgf::Move<char> &move) const
+bool FourByFourBoard::is_legal(const bgf::Move<char> &move) const
 {
     if (!move.has_origin())
         return false;
@@ -26,7 +26,7 @@ bool four_X_fourBoard::is_legal(const bgf::Move<char> &move) const
     return std::abs(x - from_x) + std::abs(y - from_y) == 1;
 }
 
-bool four_X_fourBoard::update_board(const bgf::Move<char> &move)
+bool FourByFourBoard::update_board(const bgf::Move<char> &move)
 {
     if (!is_legal(move))
         return false;
@@ -37,7 +37,7 @@ bool four_X_fourBoard::update_board(const bgf::Move<char> &move)
     return true;
 }
 
-bool four_X_fourBoard::undo_move(const bgf::Move<char> &move)
+bool FourByFourBoard::undo_move(const bgf::Move<char> &move)
 {
     if (!move.has_origin() || !in_bounds(move.get_x(), move.get_y()) ||
         board[move.get_x()][move.get_y()] != move.get_symbol())
@@ -49,7 +49,7 @@ bool four_X_fourBoard::undo_move(const bgf::Move<char> &move)
     return true;
 }
 
-std::vector<std::array<char, 3>> four_X_fourBoard::get_lines() const
+std::vector<std::array<char, 3>> FourByFourBoard::get_lines() const
 {
     // right, down, down-right, down-left
     const int steps[4][2] = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
@@ -71,7 +71,7 @@ std::vector<std::array<char, 3>> four_X_fourBoard::get_lines() const
     return lines;
 }
 
-bool four_X_fourBoard::is_win(const bgf::Player<char> &player) const
+bool FourByFourBoard::is_win(const bgf::Player<char> &player) const
 {
     char s = player.get_symbol();
 
@@ -82,7 +82,7 @@ bool four_X_fourBoard::is_win(const bgf::Player<char> &player) const
     return false;
 }
 
-bool four_X_fourBoard::is_draw(const bgf::Player<char> &player) const
+bool FourByFourBoard::is_draw(const bgf::Player<char> &player) const
 {
     if (is_win(player))
         return false;
@@ -93,12 +93,12 @@ bool four_X_fourBoard::is_draw(const bgf::Player<char> &player) const
     return n_moves >= MAX_MOVES || get_valid_moves(opponent).empty();
 }
 
-std::unique_ptr<bgf::Board<char>> four_X_fourBoard::clone() const
+std::unique_ptr<bgf::Board<char>> FourByFourBoard::clone() const
 {
-    return std::make_unique<four_X_fourBoard>(*this);
+    return std::make_unique<FourByFourBoard>(*this);
 }
 
-std::vector<bgf::Move<char>> four_X_fourBoard::get_valid_moves(char symbol) const
+std::vector<bgf::Move<char>> FourByFourBoard::get_valid_moves(char symbol) const
 {
     const int steps[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
     std::vector<bgf::Move<char>> moves;
@@ -119,20 +119,20 @@ std::vector<bgf::Move<char>> four_X_fourBoard::get_valid_moves(char symbol) cons
 
 // ==================== minimax ====================
 
-four_X_fourMinimaxPlayer::four_X_fourMinimaxPlayer(std::string name, char symbol, char opponent_symbol)
+FourByFourMinimaxPlayer::FourByFourMinimaxPlayer(std::string name, char symbol, char opponent_symbol)
     : MinimaxPlayer<char>(name, symbol, opponent_symbol)
 {
 }
 
-int four_X_fourMinimaxPlayer::get_max_depth() const
+int FourByFourMinimaxPlayer::get_max_depth() const
 {
     // Pieces can move back and forth forever, so the search must stop somewhere
     return 5;
 }
 
-int four_X_fourMinimaxPlayer::evaluate_heuristic(const bgf::Board<char> &board) const
+int FourByFourMinimaxPlayer::evaluate_heuristic(const bgf::Board<char> &board) const
 {
-    const auto *game_board = dynamic_cast<const four_X_fourBoard *>(&board);
+    const auto *game_board = dynamic_cast<const FourByFourBoard *>(&board);
     if (!game_board)
         return 0;
 

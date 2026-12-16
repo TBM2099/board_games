@@ -1,4 +1,4 @@
-#include "numerical_game.h"
+#include "Numerical_Game.h"
 #include <iostream>
 
 // ==================== NumericalBoard ====================

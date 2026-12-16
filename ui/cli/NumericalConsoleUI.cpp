@@ -1,5 +1,5 @@
 #include "../../games/numerical/numerical_game.h"
-#include "numerical_console_ui.h"
+#include "NumericalConsoleUI.h"
 #include <iostream>
 #include <limits>
 #include <string>

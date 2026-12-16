@@ -1,4 +1,5 @@
 #include "../../core/BoardGame_Framework.h"
+
 #include "../../games/xo/XO_Game.h"
 #include "../../games/infinity_xo/InfinityBoard.h"
 #include "../../games/memory_xo/memory_xo.h"
@@ -6,10 +7,11 @@
 #include "../../games/misere/Misere_Game.h"
 #include "../../games/infinity_xo/InfinityMinimaxPlayer.h"
 #include "../../games/five_by_five_xo/FiveByFive_Game.h"
+#include "../../games/four_by_four_xo/FourByFour_Game.h"
 #include "../../games/word_xo/word_xo.h"
 #include "../../games/diamond/Diamond_Game.h"
 
-#include "numerical_console_ui.h"
+#include "NumericalConsoleUI.h"
 #include "InfinityConsoleUI.h"
 #include "MisereConsoleUI.h"
 #include "WordConsoleUI.h"

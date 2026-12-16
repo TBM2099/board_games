@@ -7,7 +7,7 @@
 #include <memory>
 #include <vector>
 
-class four_X_fourBoard : public bgf::Board<char>
+class FourByFourBoard : public bgf::Board<char>
 {
 private:
     static constexpr char BLANK = ' ';
@@ -17,7 +17,7 @@ private:
     bool is_legal(const bgf::Move<char> &move) const;
 
 public:
-    four_X_fourBoard();
+    FourByFourBoard();
 
     bool update_board(const bgf::Move<char> &move) override;
     bool undo_move(const bgf::Move<char> &move) override;
@@ -30,12 +30,12 @@ public:
     std::vector<std::array<char, 3>> get_lines() const;
 };
 //~~~~~~~~~*** MINIMAX_PLAYER *** ~~~~~~~~~//
-class four_X_fourMinimaxPlayer : public MinimaxPlayer<char>
+class FourByFourMinimaxPlayer : public MinimaxPlayer<char>
 {
 protected:
     int get_max_depth() const override;
     int evaluate_heuristic(const bgf::Board<char> &board) const override;
 
 public:
-    four_X_fourMinimaxPlayer(std::string name, char symbol, char opponent_symbol);
+    FourByFourMinimaxPlayer(std::string name, char symbol, char opponent_symbol);
 };
