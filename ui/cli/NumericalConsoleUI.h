@@ -5,8 +5,6 @@
 #include <memory>
 #include <optional>
 
-class The_Randon_Player;
-
 class NumericalConsoleUI : public bgf::ConsoleUI<int>
 {
 public:

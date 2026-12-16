@@ -1,18 +1,18 @@
 #pragma once
 
 #include "../../core/BoardGame_Framework.h"
+#include "../common/MinimaxPlayer.h"
+#include <string>
 
-class InfinityMinimaxPlayer : public bgf::Player<char>
+class InfinityMinimaxPlayer : public MinimaxPlayer<char>
 {
 private:
-    char opponent_symbol() const;
     static constexpr int MAX_DEPTH = 7;
-    bgf::Player<char> self_probe;
-    bgf::Player<char> opp_probe;
-    int minimax(bgf::Board<char> &sim_board, int depth, bool is_maximizing) const;
+
+protected:
+    int get_max_depth() const override;
+    int evaluate_heuristic(const bgf::Board<char> &board) const override;
 
 public:
     InfinityMinimaxPlayer(std::string name, char symbol);
-
-    std::optional<bgf::Move<char>> choose_move() override;
 };

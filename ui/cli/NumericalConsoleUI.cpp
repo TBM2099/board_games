@@ -1,5 +1,5 @@
-#include "../../games/numerical/numerical_game.h"
 #include "NumericalConsoleUI.h"
+#include "../../games/numerical/Numerical_Game.h"
 #include <iostream>
 #include <limits>
 #include <string>
@@ -11,33 +11,26 @@ NumericalConsoleUI::NumericalConsoleUI()
 
 std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_players()
 {
-    std::string name1 = prompt_player_name("Player 1 (Odd: 1, 3, 5, 7, 9)");
-    bgf::PlayerType type1 = prompt_player_type("Player 1");
-
-    std::shared_ptr<bgf::Player<int>> p1;
-    if (type1 == bgf::PlayerType::RANDOM || type1 == bgf::PlayerType::AI)
+    auto create_player = [this](const std::string &label, int symbol, int opp_symbol) -> std::shared_ptr<bgf::Player<int>>
     {
-        p1 = std::make_shared<RandomPlayer>(name1, 1);
-    }
-    else
-    {
-        p1 = std::make_shared<bgf::Player<int>>(name1, 1, bgf::PlayerType::HUMAN);
-    }
+        std::string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
 
-    std::string name2 = prompt_player_name("Player 2 (Even: 2, 4, 6, 8)");
-    bgf::PlayerType type2 = prompt_player_type("Player 2");
+        switch (type)
+        {
+        case bgf::PlayerType::RANDOM:
+            return std::make_shared<bgf::RandomPlayer<int>>(name, symbol);
+        case bgf::PlayerType::AI:
+            return std::make_shared<NumericalMinimaxPlayer>(name, symbol, opp_symbol);
+        case bgf::PlayerType::HUMAN:
+        default:
+            return std::make_shared<bgf::Player<int>>(name, symbol, bgf::PlayerType::HUMAN);
+        }
+    };
 
-    std::shared_ptr<bgf::Player<int>> p2;
-    if (type2 == bgf::PlayerType::RANDOM || type2 == bgf::PlayerType::AI)
-    {
-        p2 = std::make_shared<RandomPlayer>(name2, 2);
-    }
-    else
-    {
-        p2 = std::make_shared<bgf::Player<int>>(name2, 2, bgf::PlayerType::HUMAN);
-    }
-
-    return {p1, p2};
+    return {
+        create_player("Player 1 (Odd: 1, 3, 5, 7, 9)", 1, 2),
+        create_player("Player 2 (Even: 2, 4, 6, 8)", 2, 1)};
 }
 
 std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Player<int> &player)

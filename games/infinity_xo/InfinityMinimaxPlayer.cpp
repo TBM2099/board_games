@@ -1,84 +1,60 @@
 #include "InfinityMinimaxPlayer.h"
-#include <algorithm>
-#include <limits>
+#include <array>
 #include <utility>
 
 InfinityMinimaxPlayer::InfinityMinimaxPlayer(std::string name, char symbol)
-    : bgf::Player<char>(name, symbol, bgf::PlayerType::AI),
-      self_probe(name, symbol, bgf::PlayerType::AI),
-      opp_probe("Opponent", (symbol == 'X') ? 'O' : 'X', bgf::PlayerType::HUMAN)
+    : MinimaxPlayer<char>(std::move(name), symbol, (symbol == 'X') ? 'O' : 'X')
 {
 }
 
-char InfinityMinimaxPlayer::opponent_symbol() const
+int InfinityMinimaxPlayer::get_max_depth() const
 {
-    return (this->symbol == 'X') ? 'O' : 'X';
+    return MAX_DEPTH;
 }
 
-int InfinityMinimaxPlayer::minimax(bgf::Board<char> &sim_board, int depth, bool is_maximizing) const
+int InfinityMinimaxPlayer::evaluate_heuristic(const bgf::Board<char> &board) const
 {
-    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
-    bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+    int score = 0;
 
-    if (sim_board.is_win(self_probe))
-        return 10 - depth;
-    if (sim_board.is_win(opp_probe))
-        return depth - 10;
-    if (depth >= MAX_DEPTH)
-        return 0;
+    // 1. Center cell control
+    if (board.get_cell(1, 1) == this->symbol)
+        score += 4;
+    else if (board.get_cell(1, 1) == this->opp_symbol)
+        score -= 4;
 
-    if (is_maximizing)
+    // 2. Evaluate all 8 lines for 2-in-a-row threats with 1 open cell
+    constexpr int lines[8][3][2] = {
+        {{0, 0}, {0, 1}, {0, 2}},
+        {{1, 0}, {1, 1}, {1, 2}},
+        {{2, 0}, {2, 1}, {2, 2}},
+        {{0, 0}, {1, 0}, {2, 0}},
+        {{0, 1}, {1, 1}, {2, 1}},
+        {{0, 2}, {1, 2}, {2, 2}},
+        {{0, 0}, {1, 1}, {2, 2}},
+        {{0, 2}, {1, 1}, {2, 0}}};
+
+    for (const auto &line : lines)
     {
-        int best_score = std::numeric_limits<int>::min();
-        for (const auto &move : sim_board.get_valid_moves(this->symbol))
+        int mine = 0;
+        int theirs = 0;
+        int empty = 0;
+
+        for (const auto &cell : line)
         {
-            sim_board.update_board(move);
-            best_score = std::max(best_score, minimax(sim_board, depth + 1, false));
-            sim_board.undo_move(move);
+            char c = board.get_cell(cell[0], cell[1]);
+            if (c == this->symbol)
+                ++mine;
+            else if (c == this->opp_symbol)
+                ++theirs;
+            else
+                ++empty;
         }
-        return best_score;
-    }
-    else
-    {
-        int best_score = std::numeric_limits<int>::max();
-        for (const auto &move : sim_board.get_valid_moves(opponent_symbol()))
-        {
-            sim_board.update_board(move);
-            best_score = std::min(best_score, minimax(sim_board, depth + 1, true));
-            sim_board.undo_move(move);
-        }
-        return best_score;
-    }
-}
-std::optional<bgf::Move<char>> InfinityMinimaxPlayer::choose_move()
-{
-    const bgf::Board<char> *board = this->get_board_ptr();
-    if (!board)
-        return std::nullopt;
 
-    std::unique_ptr<bgf::Board<char>> sim_board = board->clone();
-    if (!sim_board)
-        return std::nullopt;
-
-    std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
-    if (candidates.empty())
-        return std::nullopt;
-
-    int best_score = std::numeric_limits<int>::min();
-    std::optional<bgf::Move<char>> best_move = std::nullopt;
-
-    for (const auto &move : candidates)
-    {
-        sim_board->update_board(move);
-        int score = minimax(*sim_board, 0, false);
-        sim_board->undo_move(move);
-
-        if (score > best_score)
-        {
-            best_score = score;
-            best_move = move;
-        }
+        if (mine == 2 && empty == 1)
+            score += 12;
+        else if (theirs == 2 && empty == 1)
+            score -= 12;
     }
 
-    return best_move;
+    return score;
 }

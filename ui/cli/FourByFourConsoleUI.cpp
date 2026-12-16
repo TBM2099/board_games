@@ -1,5 +1,5 @@
 #include "FourByFourConsoleUI.h"
-#include "../../games/four_X_four_xo/four_X_fourBoard.h"
+#include "../../games/four_by_four_xo/FourByFour_Game.h"
 
 #include <cstdlib>
 #include <iostream>
@@ -21,7 +21,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> FourByFourConsoleUI::setup_pla
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         case bgf::PlayerType::AI:
-            return std::make_shared<four_X_fourMinimaxPlayer>(name, symbol, (symbol == 'X') ? 'O' : 'X');
+            return std::make_shared<FourByFourMinimaxPlayer>(name, symbol, (symbol == 'X') ? 'O' : 'X');
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
