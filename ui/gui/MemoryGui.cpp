@@ -28,7 +28,7 @@ gui::CellView MemoryGui::cell_view(int row, int col, const char &value) const
     {
         view.text = "?";
         view.fg = gui::theme::MUTED;
-        view.bg = RGB(228, 233, 244);
+        view.bg = RGB(54, 61, 78);
     }
     return view;
 }

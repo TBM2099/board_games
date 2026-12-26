@@ -1,13 +1,47 @@
 #include "WindowBase.h"
 #include "GuiPaint.h"
 #include <algorithm>
+#include <cstring>
 
 namespace gui
 {
     namespace
     {
         const char *const CLASS_NAME = "BGFWindow";
-    }
+
+        // Loaded at run time so no extra libraries are needed at link time.
+        // On Windows versions without dark-mode support these calls do nothing.
+        void apply_control_theme(HWND control, const wchar_t *theme_class, const wchar_t *sub_class)
+        {
+            using SetThemeFn = HRESULT(WINAPI *)(HWND, LPCWSTR, LPCWSTR);
+            static SetThemeFn fn = []() -> SetThemeFn
+            {
+                HMODULE lib = LoadLibraryA("uxtheme.dll");
+                if (!lib)
+                    return nullptr;
+                return reinterpret_cast<SetThemeFn>(
+                    reinterpret_cast<void *>(GetProcAddress(lib, "SetWindowTheme")));
+            }();
+            if (fn)
+                fn(control, theme_class, sub_class);
+        }
+
+        void apply_dark_title_bar(HWND window)
+        {
+            using DwmSetFn = HRESULT(WINAPI *)(HWND, DWORD, LPCVOID, DWORD);
+            HMODULE lib = LoadLibraryA("dwmapi.dll");
+            if (!lib)
+                return;
+            auto fn = reinterpret_cast<DwmSetFn>(
+                reinterpret_cast<void *>(GetProcAddress(lib, "DwmSetWindowAttribute")));
+            if (!fn)
+                return;
+
+            const BOOL on = TRUE;
+            fn(window, 20, &on, sizeof(on)); // DWMWA_USE_IMMERSIVE_DARK_MODE
+            fn(window, 19, &on, sizeof(on)); // same flag on older Windows 10 builds
+        }
+    } // namespace
 
     WindowBase::WindowBase()
         : font_ui_(theme::make_font(17, false)),
@@ -60,6 +94,8 @@ namespace gui
 
         hwnd_ = CreateWindowA(CLASS_NAME, title.c_str(), style, x, y, width, height,
                               nullptr, nullptr, GetModuleHandleA(nullptr), this);
+        if (hwnd_)
+            apply_dark_title_bar(hwnd_);
         return hwnd_ != nullptr;
     }
 
@@ -77,6 +113,10 @@ namespace gui
                                      reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
                                      GetModuleHandleA(nullptr), nullptr);
         SendMessageA(control, WM_SETFONT, reinterpret_cast<WPARAM>(font_ui_), TRUE);
+
+        if (std::strcmp(window_class, "COMBOBOX") == 0)
+            apply_control_theme(control, L"DarkMode_CFD", L"Combobox");
+
         return control;
     }
 
@@ -100,6 +140,17 @@ namespace gui
             SetBkColor(dc, theme::BG);
             SetTextColor(dc, static_color(reinterpret_cast<HWND>(lp)));
             return reinterpret_cast<LRESULT>(theme::bg_brush());
+        }
+
+        case WM_CTLCOLOREDIT:
+        case WM_CTLCOLORLISTBOX:
+        {
+            // Text boxes and drop-down lists: dark surface, light text.
+            HDC dc = reinterpret_cast<HDC>(wp);
+            SetBkMode(dc, OPAQUE);
+            SetBkColor(dc, theme::PAPER);
+            SetTextColor(dc, theme::INK);
+            return reinterpret_cast<LRESULT>(theme::paper_brush());
         }
         }
         return DefWindowProcA(hwnd_, msg, wp, lp);

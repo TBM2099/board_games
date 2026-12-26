@@ -1,22 +1,25 @@
-SECTION:       S23/S24
+University: Cairo University - Faculty of Computing and Artificial Intelligence
+Course: CS213 - Object-Oriented Programming (2026-2027, First Semester)
+Assignment: Assignment 3 - Part 2 (Board Game Framework)
+Instructor: Dr. Mohammad El-Ramly
+TA: <TA First Name>
+Section: <Sxx>
 
-ZIP_FILE:      A3_S24_Part1_ESraa_20253050_20253072_20253073_20253081.zip
+Team Members (Ordered by ID Ascending):
+1. Hatem Ahmed Al-Hubaishi       | ID: 20253050 | Email: 20253050@stud.fci-cu.edu.eg
+   - Individual: #1 SUS, #2 Four-in-a-row (Human & Random)
+2. Alaa Al-Deen Nabil Al-Maliki  | ID: 20253072 | Email: 20253072@stud.fci-cu.edu.eg
+   - Individual: #3 5x5 Tic-Tac-Toe, #4 Word Tic-Tac-Toe (+ Smart AI bonus)
+3. Mohammed Mazen Al-Sofi        | ID: 20253073 | Email: 20253073@stud.fci-cu.edu.eg
+   - Individual: #5 Misere Tic-Tac-Toe, #6 Diamond Tic-Tac-Toe (+ Smart AI bonus)
+   - Also: Shared MinimaxPlayer<T>, Full Win32 GUI (12 games), Report
+4. Mohammed Abdulmalik Albawah   | ID: 20253081 | Email: 20253081@stud.fci-cu.edu.eg
+   - Individual: #7 4x4 Tic-Tac-Toe, #8 Pyramid Tic-Tac-Toe (+ Smart AI bonus)
 
-ID1:           20253050
-NAME1:         Hatem Ahmed
-FILES1:        (Memory XO files)
+Group Games:
+- #9 Numerical Tic-Tac-Toe
+- #11 Infinity Tic-Tac-Toe
+- #13 Memory Tic-Tac-Toe
 
-ID2:           20253072
-NAME2:         Alaa Al-Deen Nabil
-FILES2:        main.cpp
-
-ID3:           20253073
-NAME3:         Mohammed Mazen Al-Sofi
-FILES3:        (Infinity XO files)
-
-ID4:           20253081
-NAME4:         Mohammed Abdulmalik 
-FILES4:        (Numerical XO files)
-
-GITHUB:  https://github.com/TBM2099/board_games.git 
-   
+GitHub Repository (Private): https://github.com/TBM2099/board_games.git
+Public Demo Video: https://drive.google.com/file/d/1oF3CLY32hkxKUUQfwqWOywB_S6LNCccj/view?usp=drivesdk

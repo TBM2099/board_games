@@ -610,7 +610,7 @@ namespace gui
             if (id == ID_NEW)
                 draw_button(dis, theme::ACCENT, theme::WHITE, font_btn_);
             else if (id == ID_MENU)
-                draw_button(dis, RGB(96, 106, 128), theme::WHITE, font_btn_);
+                draw_button(dis, RGB(70, 78, 96), theme::WHITE, font_btn_);
             else if (id >= ID_CELL0 && id < ID_CELL0 + static_cast<int>(cells_.size()))
                 draw_cell(dis, static_cast<std::size_t>(id - ID_CELL0));
             else if (id >= ID_PALETTE0 && id < ID_PALETTE0 + static_cast<int>(palette_buttons_.size()))
@@ -643,9 +643,9 @@ namespace gui
             fill_background(dis.hDC, dis.rcItem, theme::BG);
             draw_tile(dis.hDC, dis.rcItem,
                       selected ? theme::ACCENT : theme::PAPER,
-                      enabled ? theme::EDGE : RGB(226, 230, 238), 10);
+                      enabled ? theme::EDGE : RGB(52, 58, 72), 10);
             draw_label(dis.hDC, dis.rcItem, palette_labels_[index], font_bold_,
-                       selected ? theme::WHITE : (enabled ? theme::INK : RGB(188, 195, 208)));
+                       selected ? theme::WHITE : (enabled ? theme::INK : RGB(88, 96, 112)));
         }
 
         // ---------------- data ----------------
