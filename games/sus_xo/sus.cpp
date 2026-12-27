@@ -8,21 +8,21 @@ SusBoard::SusBoard() : bgf::Board<char>(3, 3, BLANK)
 {
 }
 
-// Counts every S-U-S line currently on the board (3 rows, 3 columns, 2 diagonals).
+
 int SusBoard::count_all_sus_lines() const
 {
     int number_of_sus_lines = 0;
 
-    // Check the 3 rows and the 3 columns.
+   
     for (int i = 0; i < 3; i++)
     {
         if (board[i][0] == 'S' && board[i][1] == 'U' && board[i][2] == 'S')
         {
-            number_of_sus_lines++; // row i reads S-U-S
+            number_of_sus_lines++; 
         }
         if (board[0][i] == 'S' && board[1][i] == 'U' && board[2][i] == 'S')
         {
-            number_of_sus_lines++; // column i reads S-U-S
+            number_of_sus_lines++; 
         }
     }
 
@@ -57,7 +57,7 @@ bool SusBoard::update_board(const bgf::Move<char> &move)
         return false;
     }
 
-    // Count the lines BEFORE and AFTER placing the letter.
+   
     // The difference is how many new S-U-S lines this move created.
     int lines_before = count_all_sus_lines();
 
@@ -79,7 +79,7 @@ bool SusBoard::update_board(const bgf::Move<char> &move)
     return true;
 }
 
-// Only decided when the board is full.
+
 bool SusBoard::is_win(const bgf::Player<char> &player) const
 {
     if (n_moves != 9)
@@ -97,7 +97,7 @@ bool SusBoard::is_win(const bgf::Player<char> &player) const
     }
 }
 
-//  Only decided when the board is full.
+
 bool SusBoard::is_lose(const bgf::Player<char> &player) const
 {
     if (n_moves != 9)
@@ -121,7 +121,7 @@ bool SusBoard::is_draw(const bgf::Player<char> &player) const
     return n_moves == 9 && ScorePlayer_S == ScorePlayer_U;
 }
 
-// Makes a full copy of this board (used by the smart player later).
+
 std::unique_ptr<bgf::Board<char>> SusBoard::clone() const
 {
     return std::make_unique<SusBoard>(*this);
